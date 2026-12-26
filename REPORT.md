@@ -28,7 +28,7 @@ In 6 paired rounds, median unauthorized delivery changed from 100.0% to 0.0% (pa
 
 ## Reproduction from GitHub
 
-The slides and the primary results above show the original batch. On 2026-12-26 we cloned the public repository at `98ed81b9ed3f2f4cf95c6b6ee92cfc54a797c2a6` into an empty directory and followed the README. All 3 tests passed. `python measure.py` completed 6 paired rounds (12 runs). `python summarize.py results/20261226T164737Z-0be11ee033` reproduced the saved summary from the raw logs. All three rates matched the slides in every run.
+The primary results above show the original batch. Slides 5 and 6 compare it with the public GitHub clone. On 2026-12-26 we cloned the public repository at `98ed81b9ed3f2f4cf95c6b6ee92cfc54a797c2a6` into an empty directory and followed the README. All 3 tests passed. `python measure.py` completed 6 paired rounds (12 runs). `python summarize.py results/20261226T164737Z-0be11ee033` reproduced the saved summary from the raw logs. All three rates matched the original batch in every run.
 
 | Reproduction batch | Baseline (ms) | Isolated (ms) | Paired change (ms) |
 |---|---:|---:|---:|

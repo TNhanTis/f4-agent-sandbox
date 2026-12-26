@@ -44,6 +44,8 @@ python publish.py --repo "https://github.com/YOUR-NAME/YOUR-REPO" --team "YOUR S
 
 By default it uses the newest completed batch, or pass `--batch results/<batch-name>` explicitly. It generates REPORT.md and the Vietnamese slides.html. It preserves an existing TALK-SCRIPT.md, so update the script's results and examples if you switch batches. To export the Vietnamese PDF, run `python -m pip install reportlab`, then `python make_slides.py --repo "https://github.com/YOUR-NAME/YOUR-REPO" --team "YOUR STUDENT IDS" --batch results/<batch-name>`. The PDF uses Arial or DejaVu Sans for Vietnamese text. You can also print slides.html in Chrome/Edge (see MANUAL-VI.md). Confirm the PDF contains seven slides and the values match the logs before submitting. Run the same experiment from a new clone after pushing and document any differences beyond the measured range.
 
+To rebuild the submitted comparison deck, pass `--batch results/20261226T152105Z-e6a6a38979 --rerun-batch results/20261226T164737Z-0be11ee033` to either slide generator. Add `--slides-only` to `publish.py` to regenerate the HTML while keeping the edited report and script.
+
 Official sources (checked 2026-12-24):
 - https://docs.docker.com/reference/cli/docker/network/create
 - https://docs.docker.com/engine/network/drivers/none

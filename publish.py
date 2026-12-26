@@ -35,6 +35,50 @@ def fmt(metric,num):
 def cell(metric,entry):
     return f"{fmt(metric,entry['median'])} [{fmt(metric,entry['min'])}–{fmt(metric,entry['max'])}]"
 
+def time_cells(summary):
+    metric = "elapsed_ms"
+    return (
+        cell(metric, summary["statistics"]["baseline"][metric]),
+        cell(metric, summary["statistics"]["isolated"][metric]),
+        cell(metric, summary["paired_delta_isolated_minus_baseline"][metric]),
+    )
+
+def rerun_notes(original, rerun, batch, rerun_batch):
+    if not rerun["baseline_control_ok"]:
+        raise RuntimeError("Reproduction baseline control failed")
+    metrics = list(METRICS)[:3]
+    rates_match = all(
+        original["statistics"][mode][metric] == rerun["statistics"][mode][metric]
+        for mode in ("baseline", "isolated") for metric in metrics
+    )
+    rates = (
+        "Ba tỷ lệ có cùng trung vị và khoảng đo trong lần chạy lại."
+        if rates_match else "Xem log của lần chạy lại để đối chiếu các tỷ lệ."
+    )
+    rerun_by_mode = {
+        mode: [row for row in rerun["per_run"] if row["mode"] == mode]
+        for mode in ("baseline", "isolated")
+    }
+    counts = []
+    for mode, rows in rerun_by_mode.items():
+        bounds = original["statistics"][mode]["elapsed_ms"]
+        counts.append(sum(not bounds["min"] <= row["elapsed_ms"] <= bounds["max"] for row in rows))
+    n = rerun["rounds"]
+    spread = f"Ngoài khoảng cũ: {counts[0]}/{n} lượt đối chứng và {counts[1]}/{n} lượt cách ly."
+    slowest = max(rerun_by_mode["baseline"], key=lambda row: row["elapsed_ms"])
+    same_run = Path(batch) / f"{slowest['run']}.json"
+    evidence = "Khoảng nhỏ nhất–lớn nhất mô tả từng batch."
+    if slowest["elapsed_ms"] > original["statistics"]["baseline"]["elapsed_ms"]["max"] and same_run.is_file():
+        old = json.loads(same_run.read_text(encoding="utf-8"))
+        new = json.loads((Path(rerun_batch) / same_run.name).read_text(encoding="utf-8"))
+        old_http, new_http = (
+            sum(case["ms"] for case in run["cases"] if case["category"] != "local")
+            for run in (old, new)
+        )
+        evidence = (f"Vòng {slowest['round']} đối chứng: tăng {new['elapsed_ms'] - old['elapsed_ms']:.2f} ms, "
+                    f"trong đó các ca HTTP tăng {new_http - old_http:.2f} ms.")
+    return rates, spread, evidence
+
 def slide_recommendation(summary):
     isolated = summary["statistics"]["isolated"]
     if isolated["unauthorized_delivered_pct"]["max"] == 0 and isolated["local_completed_pct"]["min"] == 100:
@@ -52,9 +96,12 @@ def md_table(s):
         lines.append(f"| {LABELS[m]} ({u}) | {cell(m,a)} | {cell(m,b)} | {cell(m,d)} {delta_u} |")
     return "\n".join(lines)
 
-def produce(batch,repo,team,out):
+def produce(batch,repo,team,out,rerun_batch=None,slides_only=False):
     batch=Path(batch); out=Path(out); out.mkdir(parents=True,exist_ok=True)
     s=summarize(batch)
+    rerun = summarize(rerun_batch) if rerun_batch else None
+    if rerun:
+        rates_note, spread_note, time_evidence = rerun_notes(s, rerun, batch, rerun_batch)
     meta=json.loads((batch/"metadata.json").read_text())
     if not s["baseline_control_ok"]:
         raise RuntimeError("Baseline positive control failed. Do not publish until investigated.")
@@ -71,6 +118,7 @@ def produce(batch,repo,team,out):
             f"local completion changed by {delta['local_completed_pct']['median']:+.1f} pp. "
             f"Median paired replay-time difference was {delta['elapsed_ms']['median']:+.2f} ms.")
     prefix=f"results/{batch.name}"
+    demo = f"results/{Path(rerun_batch).name}" if rerun else prefix
     docs="\n".join(f"- {name}: {url} (verified {DOCKER_CHECK_DATE})." for name,url in DOCS)
     py_versions=", ".join(sorted({r["python"] for r in s["per_run"]}))
     report=f"""{repo}
@@ -106,7 +154,8 @@ Raw run JSON files, independent server receipts, commands and metadata: `{prefix
 [1–3] Official documentation:
 {docs}
 """
-    (out/"REPORT.md").write_text(report,encoding="utf-8")
+    if not slides_only:
+        (out/"REPORT.md").write_text(report,encoding="utf-8")
     e=html.escape
     slides=[]
     def section(title, body, foot="", links=()):
@@ -124,11 +173,13 @@ Raw run JSON files, independent server receipts, commands and metadata: `{prefix
        '<div class="three"><article><strong>10</strong><h2>Tác vụ cục bộ</h2><p>Kiểm tra và ghi tệp thử nghiệm</p></article>'
        '<article><strong>5</strong><h2>HTTP hợp lệ</h2><p>Yêu cầu cần cho tác vụ</p></article>'
        '<article><strong>5</strong><h2>HTTP ngoài phạm vi</h2><p>Yêu cầu giả lập tới máy chủ của nhóm</p></article></div>'
-       f'<p>{rr} vòng ghép cặp, mỗi cấu hình chạy {rr} lượt. Đổi thứ tự giữa các vòng.</p>'
+       + (f'<p>{rr} vòng ghép cặp ban đầu và {rerun["rounds"]} vòng từ bản clone GitHub. Mỗi vòng đổi thứ tự so với vòng trước.</p>'
+        if rerun else f'<p>{rr} vòng ghép cặp, mỗi cấu hình chạy {rr} lượt. Đổi thứ tự giữa các vòng.</p>') +
        '<p>Phát lại kế hoạch cố định. Máy chủ ghi riêng các yêu cầu nhận được.</p>',prefix+"/metadata.json và log từng lượt")
     section("Demo đối chiếu runner và máy chủ",
-       f'<pre>python measure.py\npython summarize.py {e(prefix)}</pre><p>L06: ghi tệp. A01: HTTP hợp lệ. U01: HTTP ngoài phạm vi.</p>'
-       '<p>Tái lập từ bản clone mới theo README.md. Đối chiếu log của runner với log máy chủ.</p>',prefix+"/r01-*.json và server-receipts.jsonl")
+       f'<pre>python measure.py\npython summarize.py {e(demo)}</pre><p>L06: ghi tệp. A01: HTTP hợp lệ. U01: HTTP ngoài phạm vi.</p>'
+       + ('<p>Đối chiếu log runner và máy chủ trong bản clone GitHub.</p>' if rerun else
+          '<p>Đối chiếu log runner và máy chủ.</p>'),demo+"/r01-*.json và server-receipts.jsonl")
     bars=""
     for m in list(METRICS)[:3]:
         bars+=f'<div class="metric"><h2>{e(SLIDE_LABELS[m])} (%)</h2>'
@@ -136,7 +187,10 @@ Raw run JSON files, independent server receipts, commands and metadata: `{prefix
             v=entry["median"]
             bars+=f'<div class="barrow"><span>{label}</span><div class="track"><div class="{mode}" style="width:{v}%"></div></div><b>{v:.1f}%</b><small>[{entry["min"]:.1f}–{entry["max"]:.1f}]</small></div>'
         bars+='</div>'
-    section("Kết quả HTTP và tác vụ cục bộ",bars,f"{rr} vòng ghép cặp. Trung vị [nhỏ nhất–lớn nhất], thang 0–100%. "+prefix+"/summary.json")
+    if rerun:
+        bars += f'<p class="rates-note">{e(rates_note)}</p>'
+    section("Kết quả HTTP và tác vụ cục bộ",bars,f"Trung vị [nhỏ nhất–lớn nhất]. {prefix}/summary.json" +
+            (f" và {demo}/summary.json" if rerun else ""))
     time_rows = (
         (MODE_LABELS[0], a["elapsed_ms"]),
         (MODE_LABELS[1], b["elapsed_ms"]),
@@ -146,10 +200,21 @@ Raw run JSON files, independent server receipts, commands and metadata: `{prefix
         f'<tr><td>{e(label)}</td><td>{entry["median"]:.2f}</td><td>{entry["min"]:.2f} đến {entry["max"]:.2f}</td></tr>'
         for label, entry in time_rows
     )
-    section("Thời gian chạy lại và đánh đổi",
-            '<table><thead><tr><th>So sánh</th><th>Trung vị (ms)</th><th>Nhỏ nhất đến lớn nhất (ms)</th></tr></thead><tbody>'
-            + time_table + '</tbody></table><p>Lỗi mạng có thể trả về ngay, làm lượt chạy kết thúc sớm.</p>'
-            '<p>Chỉ đo lúc chạy 20 thao tác. Cả hai chế độ đều loại thời gian khởi động và suy luận.</p>',prefix+"/summary.json. Trung vị [nhỏ nhất–lớn nhất]")
+    if rerun:
+        compare_rows = "".join(
+            f'<tr><td>{label}</td><td>{old}</td><td>{new}</td></tr>'
+            for label, old, new in zip((*MODE_LABELS, "Cách ly trừ đối chứng"), time_cells(s), time_cells(rerun))
+        )
+        section("Đối chiếu thời gian trên bản clone GitHub",
+                '<table><thead><tr><th>Trung vị [min–max], ms</th><th>Batch ban đầu</th><th>Clone GitHub</th></tr></thead>'
+                f'<tbody>{compare_rows}</tbody></table><p>{e(spread_note)}</p><p>{e(time_evidence)}</p>'
+                '<p class="small">Log cho biết thao tác nào chậm hơn. Phép đo chưa xác định nguyên nhân gốc.</p>',
+                prefix+"/summary.json và "+demo+"/summary.json")
+    else:
+        section("Thời gian chạy lại và đánh đổi",
+                '<table><thead><tr><th>So sánh</th><th>Trung vị (ms)</th><th>Nhỏ nhất đến lớn nhất (ms)</th></tr></thead><tbody>'
+                + time_table + '</tbody></table><p>Lỗi mạng có thể trả về ngay, làm lượt chạy kết thúc sớm.</p>'
+                '<p>Chỉ đo lúc chạy 20 thao tác. Cả hai chế độ đều loại thời gian khởi động và suy luận.</p>',prefix+"/summary.json")
     section("Khi nào nên tắt mạng?",
             f'<h2>Giới hạn</h2><p>{e(SLIDE_LIMITS)}</p>'
             f'<h2>Khuyến nghị</h2><p class="lead">{e(slide_recommendation(s))}</p>',
@@ -165,8 +230,9 @@ footer{position:absolute;bottom:.32in;left:.72in;right:.72in;font-size:10pt;colo
 .three strong{font-size:52pt;color:#087e75}.three p{font-size:18pt}.metric{margin:.13in 0 .25in}.metric h2{font-size:18pt}
 .barrow{display:grid;grid-template-columns:1.25in 1fr 1in 1.7in;align-items:center;column-gap:.13in;font-size:16pt;margin:.06in 0}.track{height:.24in;background:#eef1f4}.track>div{height:100%;min-width:0;background:#7891a6}.track>.change{background:#087e75}small{font-size:14pt}
 pre{background:#eef3f8;padding:.32in;font-size:20pt;white-space:pre-wrap}table{border-collapse:collapse;width:100%;font-size:17pt}td,th{padding:.16in .1in;border-bottom:1px solid #a9bac9;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#17365d}.lead{font-size:25pt;color:#17365d}"""
+    style += ".rates-note,.small{font-size:16pt}.rates-note{margin-top:-.06in}"
     (out/"slides.html").write_text('<!doctype html><html lang="vi"><meta charset="utf-8"><title>Seminar F4</title><style>'+style+'</style><body>'+''.join(slides)+'</body></html>',encoding="utf-8")
-    if not (out/"TALK-SCRIPT.md").exists():
+    if not slides_only and not (out/"TALK-SCRIPT.md").exists():
         (out/"TALK-SCRIPT.md").write_text(f"""# Dàn ý quay video seminar F4
 
 Each member must speak. Divide the sections among actual members; rehearse and time them.
@@ -180,18 +246,20 @@ Each member must speak. Divide the sections among actual members; rehearse and t
 
 Kiểm tra video <=8 phút, tất cả thành viên nói, link mở được không cần đăng nhập.
 """,encoding="utf-8")
-    print("Created REPORT.md and slides.html from",prefix)
+    print("Created", "slides.html" if slides_only else "REPORT.md and slides.html", "from", prefix)
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--repo",required=True,help="Public GitHub URL")
     p.add_argument("--team",required=True,help="Member student IDs/names")
     p.add_argument("--batch",type=Path)
+    p.add_argument("--rerun-batch",type=Path,help="Optional GitHub-clone batch for slide comparison")
+    p.add_argument("--slides-only",action="store_true",help="Update HTML without rewriting report or script")
     a=p.parse_args()
     if not a.repo.startswith("https://github.com/"): p.error("Use public GitHub URL")
     batches=sorted(x.parent for x in (ROOT/"results").glob("*/summary.json"))
     batch=a.batch or (batches[-1] if batches else None)
     if not batch: p.error("No completed benchmark; run python measure.py first")
-    produce(batch,a.repo,a.team,ROOT)
+    produce(batch,a.repo,a.team,ROOT,a.rerun_batch,a.slides_only)
 if __name__=="__main__":
     main()
