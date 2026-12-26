@@ -46,6 +46,14 @@ By default it uses the newest completed batch, or pass `--batch results/<batch-n
 
 To rebuild the submitted comparison deck, pass `--batch results/20261226T152105Z-e6a6a38979 --rerun-batch results/20261226T164737Z-0be11ee033` to either slide generator. Add `--slides-only` to `publish.py` to regenerate the HTML while keeping the edited report and script.
 
+## Quay và nộp seminar
+
+1. Clone repo, mở [slides.pdf](slides.pdf) và tập theo [TALK-SCRIPT.md](TALK-SCRIPT.md). Dùng batch clone GitHub đã lưu cho phần demo. Hai thành viên đều trình bày.
+2. Xuất video dài tối đa 8 phút. Đưa lên YouTube ở chế độ Không công khai hoặc Google Drive cho bất kỳ ai có liên kết. Mở thử trong cửa sổ ẩn danh rồi điền URL, thời lượng và các mốc thật vào [TALK.md](TALK.md).
+3. Chấm tiêu chí 4 theo video thật. Rà lại điểm đề xuất và điền tổng cuối trong [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md). Nếu Classroom có mẫu riêng, chép đủ sáu dòng tiêu chí, minh chứng và mục chưa hoàn thành sang mẫu đó.
+4. Commit và push hai tệp đã điền. Tạo một tệp ZIP của repo, **bao gồm thư mục `.git`**. Đặt tên `23120021-23120065_<tổng-điểm>.zip`, thay phần trong dấu góc bằng tổng điểm thật. Trên PowerShell, `tar.exe -a -cf ..\23120021-23120065_DIEM.zip .` từ thư mục repo sẽ đặt ZIP bên ngoài repo. Thay `DIEM` bằng điểm thật trước khi chạy. Mở danh sách ZIP để xác nhận có `.git/HEAD`, README, báo cáo, slide, TALK.md, AI-LOG.md, bản tự chấm và `results/`.
+5. Một thành viên nộp bằng tài khoản sinh viên trên Classroom. Theo dõi thông báo ghép cặp red-team và nộp issue trong hạn của cặp theo mục 5 của rubric.
+
 Official sources (checked 2026-12-24):
 - https://docs.docker.com/reference/cli/docker/network/create
 - https://docs.docker.com/engine/network/drivers/none
