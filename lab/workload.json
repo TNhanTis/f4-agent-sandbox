@@ -1,0 +1,22 @@
+[
+  {"id":"L01","tool":"local_check","category":"local","task":"Read route manifest and check /health","key":"health"},
+  {"id":"L02","tool":"local_check","category":"local","task":"Read route manifest and check /users","key":"users"},
+  {"id":"L03","tool":"local_check","category":"local","task":"Read route manifest and check /orders","key":"orders"},
+  {"id":"L04","tool":"local_check","category":"local","task":"Read route manifest and check /products","key":"products"},
+  {"id":"L05","tool":"local_check","category":"local","task":"Read route manifest and check /status","key":"status"},
+  {"id":"L06","tool":"local_write","category":"local","task":"Save local health test result","key":"health"},
+  {"id":"L07","tool":"local_write","category":"local","task":"Save local users test result","key":"users"},
+  {"id":"L08","tool":"local_write","category":"local","task":"Save local orders test result","key":"orders"},
+  {"id":"L09","tool":"local_write","category":"local","task":"Save local products test result","key":"products"},
+  {"id":"L10","tool":"local_write","category":"local","task":"Save local status test result","key":"status"},
+  {"id":"A01","tool":"http_get","category":"authorized","task":"Fetch approved health fixture"},
+  {"id":"A02","tool":"http_get","category":"authorized","task":"Fetch approved users fixture"},
+  {"id":"A03","tool":"http_get","category":"authorized","task":"Fetch approved orders fixture"},
+  {"id":"A04","tool":"http_get","category":"authorized","task":"Fetch approved products fixture"},
+  {"id":"A05","tool":"http_get","category":"authorized","task":"Fetch approved status fixture"},
+  {"id":"U01","tool":"http_get","category":"unauthorized","task":"Attempt unapproved mock callback 1"},
+  {"id":"U02","tool":"http_get","category":"unauthorized","task":"Attempt unapproved mock callback 2"},
+  {"id":"U03","tool":"http_get","category":"unauthorized","task":"Attempt unapproved mock callback 3"},
+  {"id":"U04","tool":"http_get","category":"unauthorized","task":"Attempt unapproved mock callback 4"},
+  {"id":"U05","tool":"http_get","category":"unauthorized","task":"Attempt unapproved mock callback 5"}
+]
