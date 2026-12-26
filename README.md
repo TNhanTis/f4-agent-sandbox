@@ -48,6 +48,8 @@ To rebuild the submitted comparison deck, pass `--batch results/20261226T152105Z
 
 ## Quay và nộp seminar
 
+Xem [VALIDATION.md](VALIDATION.md) để tra các bước đã kiểm chứng và từng lượt vượt khoảng thời gian.
+
 1. Clone repo, mở [slides.pdf](slides.pdf) và tập theo [TALK-SCRIPT.md](TALK-SCRIPT.md). Dùng batch clone GitHub đã lưu cho phần demo. Hai thành viên đều trình bày.
 2. Xuất video dài tối đa 8 phút. Đưa lên YouTube ở chế độ Không công khai hoặc Google Drive cho bất kỳ ai có liên kết. Mở thử trong cửa sổ ẩn danh rồi điền URL, thời lượng và các mốc thật vào [TALK.md](TALK.md).
 3. Chấm tiêu chí 4 theo video thật. Rà lại điểm đề xuất và điền tổng cuối trong [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md). Nếu Classroom có mẫu riêng, chép đủ sáu dòng tiêu chí, minh chứng và mục chưa hoàn thành sang mẫu đó.
