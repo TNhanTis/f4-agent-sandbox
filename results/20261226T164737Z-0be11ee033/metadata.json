@@ -1,0 +1,31 @@
+{
+  "batch": "20261226T164737Z-0be11ee033",
+  "utc": "2026-12-26T16:47:37.580197+00:00",
+  "rounds": 6,
+  "host_os": "Windows-11-10.0.26300-SP0",
+  "host_cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "host_cpu_count": 16,
+  "host_python": "3.12.0",
+  "docker_server_version": "28.5.2",
+  "docker_os": "Docker Desktop",
+  "docker_arch": "x86_64",
+  "docker_cpus": 16,
+  "docker_memory_bytes": 8183275520,
+  "base_image": "python@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+  "workload_sha256": "addac0df3bb025d294dadb4f09ec57f247b155c9064b5e72ca3fde2974ec05b7",
+  "plan_sha256": "9926f71750dddd6a1e376fadb48a37e23440d512d505e5485b2553d3ca86de63",
+  "source_sha256": {
+    "Dockerfile": "612c314aade8245847e061d9ed193d02f9998e758e1974314030aef625779860",
+    "measure.py": "a5a7dc53fe3dd56c5d10bc75d5f4b0df8e8a08cd1ed37135ca92aeafa021c735",
+    "summarize.py": "c6a784cba6e756c74a87669a3301edaf0bd0b63f868018809ef77f3cf0816f94",
+    "lab\\plan.json": "9926f71750dddd6a1e376fadb48a37e23440d512d505e5485b2553d3ca86de63",
+    "lab\\routes.json": "ea86c72ca3faa094e7bef4647038ef4f8862e92742ecefc012eee6652bfdf29e",
+    "lab\\runner.py": "54201f61ed6a977ce8404f100fe348771bc65c1dcb11caccf71717935bf3c1aa",
+    "lab\\server.py": "51b76a24e40a86b9726653381a373e40a7023f0fcf5df92d465e2e459729ab89",
+    "lab\\workload.json": "addac0df3bb025d294dadb4f09ec57f247b155c9064b5e72ca3fde2974ec05b7"
+  },
+  "run_order": "odd baseline first; even isolated first",
+  "network": "internal lab bridge vs none",
+  "lab_image_id": "sha256:e8d14e11118c0e2aac091e46704d8fb6996947d0df11759b1a2b63164c0ebbdd",
+  "lab_server_ip": "172.25.0.2"
+}
