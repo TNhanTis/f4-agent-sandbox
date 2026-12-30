@@ -36,16 +36,6 @@ Replace the placeholder with the printed folder. Recompute directly from raw JSO
 
 `results/<batch>/` contains metadata with versions, image ID/digest, source and plan hashes; per-run JSON with outcomes and per-case milliseconds; server receipt JSONL; Docker commands; and computed summary JSON. The server uses synthetic HTTP only on the internal bridge, no published ports. An approved or unapproved designation is a study label, not an authentication mechanism. This intentionally tests coarse network isolation, not an application-specific allowlist or live LLM behavior.
 
-## Generate submission files from real logs
-
-```sh
-python publish.py --repo "https://github.com/YOUR-NAME/YOUR-REPO" --team "YOUR STUDENT IDS"
-```
-
-By default it uses the newest completed batch, or pass `--batch results/<batch-name>` explicitly. It generates REPORT.md and the Vietnamese slides.html. To export the Vietnamese PDF, run `python -m pip install reportlab`, then `python make_slides.py --repo "https://github.com/YOUR-NAME/YOUR-REPO" --team "YOUR STUDENT IDS" --batch results/<batch-name>`. The PDF uses Arial or DejaVu Sans for Vietnamese text. You can also print slides.html in Chrome/Edge. Confirm the PDF contains seven slides and the values match the logs before submitting. Run the same experiment from a new clone after pushing and document any differences beyond the measured range.
-
-To rebuild the submitted comparison deck, pass `--batch results/20261226T152105Z-e6a6a38979 --rerun-batch results/20261226T164737Z-0be11ee033` to either slide generator. Add `--slides-only` to `publish.py` to regenerate the HTML while keeping the edited report and script.
-
 ## Quay và nộp seminar
 
 Xem [REPORT.md](REPORT.md) để tra các bước đã kiểm chứng và từng lượt vượt khoảng thời gian.
