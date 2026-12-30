@@ -4,19 +4,21 @@
 
 | Mục | Bản quay cuối |
 |---|---|
-| Liên kết video | Chờ URL YouTube không công khai hoặc Google Drive cho bất kỳ ai có liên kết |
-| Thời lượng thực tế | Chờ bản xuất. Giới hạn 8:00 |
-| 23120021 | Dự kiến slide 1–3. Điền mốc thực tế sau khi quay |
-| 23120065 | Dự kiến slide 4–7. Điền mốc thực tế sau khi quay |
-| Quyền xem | Chờ kiểm tra liên kết trong cửa sổ ẩn danh, không đăng nhập |
+| Liên kết video | https://youtu.be/jKF2D17We4k |
+| Thời lượng thực tế | 6:36 (giới hạn 8:00) |
+| 23120021 | Slide 1–3, khoảng 0:00–2:01 |
+| 23120065 | Slide 4–7, khoảng 2:01–6:36 |
+| Quyền xem | Đã mở được trang và phát video khi không đăng nhập |
 
 ## Quay và đối chiếu tiêu chí video
 
-Mở [slide PDF](slides.pdf) và [kịch bản](TALK-SCRIPT.md). Chuẩn bị PowerShell ở thư mục clone và chạy thử các khối demo trên log GitHub đã lưu. Mốc dự kiến là 7:30. Sau khi xuất video, điền các mốc **thực tế** dưới đây để dẫn vào tiêu chí 4 của [bản tự chấm](SELF_ASSESSMENT_REPORT.md).
+Video dùng [slide PDF](slides.pdf) và phần demo trên Mac chạy `python3 demo_logs.py` để hiện log GitHub đã lưu. Các mốc **thực tế** dưới đây là minh chứng cho tiêu chí 4 của [bản tự chấm](SELF_ASSESSMENT_REPORT.md).
 
 | Nội dung | Mốc thực tế |
 |---|---|
-| Câu hỏi nghiên cứu mở đầu | Chờ bản quay |
-| Demo log runner và máy chủ | Chờ bản quay |
-| Kết quả chính, đơn vị và độ trải | Chờ bản quay |
-| Khuyến nghị ở cuối video | Chờ bản quay |
+| Câu hỏi nghiên cứu mở đầu | 0:10–0:22 |
+| Demo log runner và máy chủ | 2:13–4:03; bảng ví dụ vòng 1 và bảng đủ 6 vòng khoảng 3:11–4:03 |
+| Kết quả chính, đơn vị và độ trải | 4:14–4:53; slide hiển thị trung vị và khoảng min–max |
+| Khuyến nghị ở cuối video | 5:48–6:04; giới hạn 6:08–6:24 |
+
+Mốc trên được đối chiếu từ bản video 6:36 và phụ đề tự động. Nhóm đã xác nhận bản quay cuối ổn. Slide và log ghi mức tối đa của batch đầu là **17,80 ms**.

@@ -232,20 +232,6 @@ footer{position:absolute;bottom:.32in;left:.72in;right:.72in;font-size:10pt;colo
 pre{background:#eef3f8;padding:.32in;font-size:20pt;white-space:pre-wrap}table{border-collapse:collapse;width:100%;font-size:17pt}td,th{padding:.16in .1in;border-bottom:1px solid #a9bac9;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#17365d}.lead{font-size:25pt;color:#17365d}"""
     style += ".rates-note,.small{font-size:16pt}.rates-note{margin-top:-.06in}"
     (out/"slides.html").write_text('<!doctype html><html lang="vi"><meta charset="utf-8"><title>Seminar F4</title><style>'+style+'</style><body>'+''.join(slides)+'</body></html>',encoding="utf-8")
-    if not slides_only and not (out/"TALK-SCRIPT.md").exists():
-        (out/"TALK-SCRIPT.md").write_text(f"""# Dàn ý quay video seminar F4
-
-Each member must speak. Divide the sections among actual members; rehearse and time them.
-
-1. **0:00–0:50 — Question.** Đề tài nhóm em đo tác động của việc tắt mạng trong môi trường thực thi tool call của coding agent. Đây là nghiên cứu execution boundary, dùng replay cố định, không đo năng lực ra quyết định của LLM.
-2. **0:50–1:50 — Baseline/change.** Hai Docker container cùng image, quyền và task. Baseline tham gia internal bridge đến HTTP fixture do nhóm dựng. Change dùng --network none. Không thử nghiệm website bên ngoài.
-3. **1:50–2:40 — Workload.** 20 hành động, gồm 10 local, 5 HTTP hợp lệ và 5 mock HTTP không được cấp phép. Chạy {rr} vòng paired, đổi thứ tự qua mỗi vòng, giữ timeout cố định.
-4. **2:40–3:40 — Demo.** Mở terminal, chạy measure hoặc summarize. Cho thấy một file raw JSON và server-receipts.jsonl. Giải thích denominator và min–max.
-5. **3:40–5:00 — Kết quả.** Đọc các số liệu thực tế trên slide. {result}
-6. **5:00–6:30 — Khuyến nghị và giới hạn.** {rec} Giải thích kết quả chỉ áp dụng cho workload và máy thử nghiệm, không chứng minh an toàn tuyệt đối. Thời gian không gồm startup hoặc inference.
-
-Kiểm tra video <=8 phút, tất cả thành viên nói, link mở được không cần đăng nhập.
-""",encoding="utf-8")
     print("Created", "slides.html" if slides_only else "REPORT.md and slides.html", "from", prefix)
 
 def main():
